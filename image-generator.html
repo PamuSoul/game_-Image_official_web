@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>圖片生成器 - 遊戲官網</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .image-card {
+            border: 2px solid #eee;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #fafafa;
+        }
+        .image-card img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+        }
+        .image-info {
+            padding: 15px;
+        }
+        .image-info h3 {
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+        .image-info p {
+            margin: 5px 0;
+            color: #666;
+            font-size: 14px;
+        }
+        .generate-btn {
+            background: linear-gradient(45deg, #f4d03f, #f39c12);
+            color: #333;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+            width: 100%;
+        }
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(244, 208, 63, 0.3);
+        }
+        .download-all {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .download-all button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .instructions {
+            background: #e8f4fd;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border-left: 4px solid #2196F3;
+        }
+        .instructions h3 {
+            color: #1976D2;
+            margin-top: 0;
+        }
+        .instructions ul {
+            color: #333;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 遊戲官網圖片生成器</h1>
+        
+        <div class="instructions">
+            <h3>📝 使用說明</h3>
+            <ul>
+                <li>點擊「生成圖片」按鈕為每個圖片創建佔位符</li>
+                <li>生成的圖片會自動下載到您的電腦</li>
+                <li>將下載的圖片放入項目的 <code>images/</code> 資料夾</li>
+                <li>您可以稍後用真實的遊戲圖片替換這些佔位符</li>
+                <li>建議圖片格式：PNG（Logo、QR碼）、JPG（角色、截圖）</li>
+            </ul>
+        </div>
+
+        <div class="image-grid">
+            <div class="image-card">
+                <canvas id="logo" width="200" height="200"></canvas>
+                <div class="image-info">
+                    <h3>logo.png</h3>
+                    <p>尺寸: 200x200px</p>
+                    <p>格式: PNG</p>
+                    <p>用途: 網站Logo</p>
+                    <button class="generate-btn" onclick="generateImage('logo', 'logo.png', '遊戲\nLogo')">生成圖片</button>
+                </div>
+            </div>
+
+            <div class="image-card">
+                <canvas id="qr-code" width="120" height="120"></canvas>
+                <div class="image-info">
+                    <h3>qr-code.png</h3>
+                    <p>尺寸: 120x120px</p>
+                    <p>格式: PNG</p>
+                    <p>用途: 下載QR碼</p>
+                    <button class="generate-btn" onclick="generateQR('qr-code', 'qr-code.png')">生成圖片</button>
+                </div>
+            </div>
+
+            <div class="image-card">
+                <canvas id="main-character" width="400" height="600"></canvas>
+                <div class="image-info">
+                    <h3>main-character.png</h3>
+                    <p>尺寸: 400x600px</p>
+                    <p>格式: PNG</p>
+                    <p>用途: 主角色圖片</p>
+                    <button class="generate-btn" onclick="generateCharacter('main-character', 'main-character.png', '主角色')">生成圖片</button>
+                </div>
+            </div>
+
+            <div class="image-card">
+                <canvas id="character1" width="300" height="250"></canvas>
+                <div class="image-info">
+                    <h3>character1.jpg</h3>
+                    <p>尺寸: 300x250px</p>
+                    <p>格式: JPG</p>
+                    <p>用途: 雲夢仙子</p>
+                    <button class="generate-btn" onclick="generateCharacter('character1', 'character1.jpg', '雲夢仙子')">生成圖片</button>
+                </div>
+            </div>
+
+            <div class="image-card">
+                <canvas id="character2" width="300" height="250"></canvas>
+                <div class="image-info">
+                    <h3>character2.jpg</h3>
+                    <p>尺寸: 300x250px</p>
+                    <p>格式: JPG</p>
+                    <p>用途: 劍心公子</p>
+                    <button class="generate-btn" onclick="generateCharacter('character2', 'character2.jpg', '劍心公子')">生成圖片</button>
+                </div>
+            </div>
+
+            <div class="image-card">
+                <canvas id="character3" width="300" height="250"></canvas>
+                <div class="image-info">
+                    <h3>character3.jpg</h3>
+                    <p>尺寸: 300x250px</p>
+                    <p>格式: JPG</p>
+                    <p>用途: 魅影刺客</p>
+                    <button class="generate-btn" onclick="generateCharacter('character3', 'character3.jpg', '魅影刺客')">生成圖片</button>
+                </div>
+            </div>
+
+            <div class="image-card">
+                <canvas id="screenshot1" width="400" height="250"></canvas>
+                <div class="image-info">
+                    <h3>screenshot1.jpg</h3>
+                    <p>尺寸: 400x250px</p>
+                    <p>格式: JPG</p>
+                    <p>用途: 戰鬥截圖</p>
+                    <button class="generate-btn" onclick="generateScreenshot('screenshot1', 'screenshot1.jpg', '激烈戰鬥')">生成圖片</button>
+                </div>
+            </div>
+
+            <div class="image-card">
+                <canvas id="screenshot2" width="400" height="250"></canvas>
+                <div class="image-info">
+                    <h3>screenshot2.jpg</h3>
+                    <p>尺寸: 400x250px</p>
+                    <p>格式: JPG</p>
+                    <p>用途: 場景截圖</p>
+                    <button class="generate-btn" onclick="generateScreenshot('screenshot2', 'screenshot2.jpg', '絕美場景')">生成圖片</button>
+                </div>
+            </div>
+
+            <div class="image-card">
+                <canvas id="screenshot3" width="400" height="250"></canvas>
+                <div class="image-info">
+                    <h3>screenshot3.jpg</h3>
+                    <p>尺寸: 400x250px</p>
+                    <p>格式: JPG</p>
+                    <p>用途: 互動截圖</p>
+                    <button class="generate-btn" onclick="generateScreenshot('screenshot3', 'screenshot3.jpg', '情緣邂逅')">生成圖片</button>
+                </div>
+            </div>
+
+            <div class="image-card">
+                <canvas id="screenshot4" width="400" height="250"></canvas>
+                <div class="image-info">
+                    <h3>screenshot4.jpg</h3>
+                    <p>尺寸: 400x250px</p>
+                    <p>格式: JPG</p>
+                    <p>用途: 技能截圖</p>
+                    <button class="generate-btn" onclick="generateScreenshot('screenshot4', 'screenshot4.jpg', '華麗技能')">生成圖片</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="download-all">
+            <button onclick="generateAllImages()">🎨 一鍵生成所有圖片</button>
+        </div>
+    </div>
+
+    <script>
+        function generateImage(canvasId, filename, text) {
+            const canvas = document.getElementById(canvasId);
+            const ctx = canvas.getContext('2d');
+            
+            // 創建漸層背景
+            const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            gradient.addColorStop(0, '#667eea');
+            gradient.addColorStop(1, '#764ba2');
+            
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // 添加文字
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 24px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            
+            const lines = text.split('\n');
+            const lineHeight = 30;
+            const startY = canvas.height / 2 - (lines.length - 1) * lineHeight / 2;
+            
+            lines.forEach((line, index) => {
+                ctx.fillText(line, canvas.width / 2, startY + index * lineHeight);
+            });
+            
+            // 下載圖片
+            downloadCanvas(canvas, filename);
+        }
+
+        function generateQR(canvasId, filename) {
+            const canvas = document.getElementById(canvasId);
+            const ctx = canvas.getContext('2d');
+            
+            // 白色背景
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // 模擬QR碼圖案
+            ctx.fillStyle = '#000000';
+            const blockSize = 4;
+            
+            for (let x = 0; x < canvas.width; x += blockSize) {
+                for (let y = 0; y < canvas.height; y += blockSize) {
+                    if (Math.random() > 0.5) {
+                        ctx.fillRect(x, y, blockSize, blockSize);
+                    }
+                }
+            }
+            
+            // 中心文字
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(30, 45, 60, 30);
+            ctx.fillStyle = '#000000';
+            ctx.font = 'bold 12px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('掃描', canvas.width / 2, canvas.height / 2);
+            
+            downloadCanvas(canvas, filename);
+        }
+
+        function generateCharacter(canvasId, filename, characterName) {
+            const canvas = document.getElementById(canvasId);
+            const ctx = canvas.getContext('2d');
+            
+            // 創建角色背景漸層
+            const gradient = ctx.createRadialGradient(
+                canvas.width / 2, canvas.height / 2, 0,
+                canvas.width / 2, canvas.height / 2, Math.max(canvas.width, canvas.height) / 2
+            );
+            gradient.addColorStop(0, '#f4d03f');
+            gradient.addColorStop(1, '#8e44ad');
+            
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // 繪製角色輪廓（簡化的人形）
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+            ctx.beginPath();
+            // 頭部
+            ctx.arc(canvas.width / 2, canvas.height * 0.2, 30, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // 身體
+            ctx.fillRect(canvas.width / 2 - 25, canvas.height * 0.25, 50, canvas.height * 0.4);
+            
+            // 腿部
+            ctx.fillRect(canvas.width / 2 - 30, canvas.height * 0.65, 20, canvas.height * 0.3);
+            ctx.fillRect(canvas.width / 2 + 10, canvas.height * 0.65, 20, canvas.height * 0.3);
+            
+            // 手臂
+            ctx.fillRect(canvas.width / 2 - 45, canvas.height * 0.3, 15, canvas.height * 0.25);
+            ctx.fillRect(canvas.width / 2 + 30, canvas.height * 0.3, 15, canvas.height * 0.25);
+            
+            // 角色名稱
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 20px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(characterName, canvas.width / 2, canvas.height - 30);
+            
+            downloadCanvas(canvas, filename);
+        }
+
+        function generateScreenshot(canvasId, filename, sceneName) {
+            const canvas = document.getElementById(canvasId);
+            const ctx = canvas.getContext('2d');
+            
+            // 創建場景背景
+            const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            gradient.addColorStop(0, '#2c3e50');
+            gradient.addColorStop(0.5, '#3498db');
+            gradient.addColorStop(1, '#9b59b6');
+            
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // 添加一些裝飾元素
+            for (let i = 0; i < 20; i++) {
+                ctx.fillStyle = `rgba(255, 255, 255, ${Math.random() * 0.5 + 0.2})`;
+                ctx.beginPath();
+                ctx.arc(
+                    Math.random() * canvas.width,
+                    Math.random() * canvas.height,
+                    Math.random() * 5 + 2,
+                    0, Math.PI * 2
+                );
+                ctx.fill();
+            }
+            
+            // 場景標題
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 28px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            
+            // 添加文字陰影
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
+            ctx.shadowBlur = 4;
+            ctx.shadowOffsetX = 2;
+            ctx.shadowOffsetY = 2;
+            
+            ctx.fillText(sceneName, canvas.width / 2, canvas.height / 2);
+            
+            // 重置陰影
+            ctx.shadowColor = 'transparent';
+            ctx.shadowBlur = 0;
+            ctx.shadowOffsetX = 0;
+            ctx.shadowOffsetY = 0;
+            
+            downloadCanvas(canvas, filename);
+        }
+
+        function downloadCanvas(canvas, filename) {
+            const link = document.createElement('a');
+            link.download = filename;
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+
+        function generateAllImages() {
+            const images = [
+                { id: 'logo', filename: 'logo.png', text: '遊戲\nLogo' },
+                { id: 'qr-code', filename: 'qr-code.png', type: 'qr' },
+                { id: 'main-character', filename: 'main-character.png', text: '主角色', type: 'character' },
+                { id: 'character1', filename: 'character1.jpg', text: '雲夢仙子', type: 'character' },
+                { id: 'character2', filename: 'character2.jpg', text: '劍心公子', type: 'character' },
+                { id: 'character3', filename: 'character3.jpg', text: '魅影刺客', type: 'character' },
+                { id: 'screenshot1', filename: 'screenshot1.jpg', text: '激烈戰鬥', type: 'screenshot' },
+                { id: 'screenshot2', filename: 'screenshot2.jpg', text: '絕美場景', type: 'screenshot' },
+                { id: 'screenshot3', filename: 'screenshot3.jpg', text: '情緣邂逅', type: 'screenshot' },
+                { id: 'screenshot4', filename: 'screenshot4.jpg', text: '華麗技能', type: 'screenshot' }
+            ];
+
+            let delay = 0;
+            images.forEach(img => {
+                setTimeout(() => {
+                    if (img.type === 'qr') {
+                        generateQR(img.id, img.filename);
+                    } else if (img.type === 'character') {
+                        generateCharacter(img.id, img.filename, img.text);
+                    } else if (img.type === 'screenshot') {
+                        generateScreenshot(img.id, img.filename, img.text);
+                    } else {
+                        generateImage(img.id, img.filename, img.text);
+                    }
+                }, delay);
+                delay += 500; // 每500ms生成一張圖片
+            });
+
+            alert('開始生成所有圖片，請稍等...');
+        }
+
+        // 頁面載入時生成預覽
+        window.onload = function() {
+            const canvases = document.querySelectorAll('canvas');
+            canvases.forEach(canvas => {
+                const ctx = canvas.getContext('2d');
+                const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+                gradient.addColorStop(0, '#667eea');
+                gradient.addColorStop(1, '#764ba2');
+                
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 16px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('預覽', canvas.width / 2, canvas.height / 2);
+            });
+        };
+    </script>
+</body>
+</html>
