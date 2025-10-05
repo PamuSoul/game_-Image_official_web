@@ -297,40 +297,121 @@
             const canvas = document.getElementById(canvasId);
             const ctx = canvas.getContext('2d');
             
+            // 根據角色名稱設定不同的色彩主題
+            let primaryColor, secondaryColor, accentColor;
+            
+            switch(characterName) {
+                case '雲夢仙子':
+                    primaryColor = '#e8f4f8';
+                    secondaryColor = '#b8e6f0';
+                    accentColor = '#4a90e2';
+                    break;
+                case '劍心公子':
+                    primaryColor = '#f0e6d2';
+                    secondaryColor = '#d4af37';
+                    accentColor = '#8b4513';
+                    break;
+                case '魅影刺客':
+                    primaryColor = '#2c2c2c';
+                    secondaryColor = '#4a4a4a';
+                    accentColor = '#8b008b';
+                    break;
+                case '主角色':
+                    primaryColor = '#ffd700';
+                    secondaryColor = '#ff6347';
+                    accentColor = '#4b0082';
+                    break;
+                default:
+                    primaryColor = '#f4d03f';
+                    secondaryColor = '#8e44ad';
+                    accentColor = '#e74c3c';
+            }
+            
             // 創建角色背景漸層
             const gradient = ctx.createRadialGradient(
                 canvas.width / 2, canvas.height / 2, 0,
                 canvas.width / 2, canvas.height / 2, Math.max(canvas.width, canvas.height) / 2
             );
-            gradient.addColorStop(0, '#f4d03f');
-            gradient.addColorStop(1, '#8e44ad');
+            gradient.addColorStop(0, primaryColor);
+            gradient.addColorStop(0.6, secondaryColor);
+            gradient.addColorStop(1, accentColor);
             
             ctx.fillStyle = gradient;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
             
-            // 繪製角色輪廓（簡化的人形）
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
-            ctx.beginPath();
+            // 添加古風紋理
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+            for (let i = 0; i < 50; i++) {
+                ctx.beginPath();
+                ctx.arc(
+                    Math.random() * canvas.width,
+                    Math.random() * canvas.height,
+                    Math.random() * 3 + 1,
+                    0, Math.PI * 2
+                );
+                ctx.fill();
+            }
+            
+            // 繪製角色輪廓（更精細的人形）
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+            ctx.strokeStyle = accentColor;
+            ctx.lineWidth = 2;
+            
             // 頭部
-            ctx.arc(canvas.width / 2, canvas.height * 0.2, 30, 0, Math.PI * 2);
+            ctx.beginPath();
+            ctx.arc(canvas.width / 2, canvas.height * 0.18, 35, 0, Math.PI * 2);
             ctx.fill();
+            ctx.stroke();
             
             // 身體
-            ctx.fillRect(canvas.width / 2 - 25, canvas.height * 0.25, 50, canvas.height * 0.4);
+            ctx.fillRect(canvas.width / 2 - 30, canvas.height * 0.22, 60, canvas.height * 0.35);
+            ctx.strokeRect(canvas.width / 2 - 30, canvas.height * 0.22, 60, canvas.height * 0.35);
             
             // 腿部
-            ctx.fillRect(canvas.width / 2 - 30, canvas.height * 0.65, 20, canvas.height * 0.3);
-            ctx.fillRect(canvas.width / 2 + 10, canvas.height * 0.65, 20, canvas.height * 0.3);
+            ctx.fillRect(canvas.width / 2 - 35, canvas.height * 0.57, 25, canvas.height * 0.35);
+            ctx.strokeRect(canvas.width / 2 - 35, canvas.height * 0.57, 25, canvas.height * 0.35);
+            ctx.fillRect(canvas.width / 2 + 10, canvas.height * 0.57, 25, canvas.height * 0.35);
+            ctx.strokeRect(canvas.width / 2 + 10, canvas.height * 0.57, 25, canvas.height * 0.35);
             
             // 手臂
-            ctx.fillRect(canvas.width / 2 - 45, canvas.height * 0.3, 15, canvas.height * 0.25);
-            ctx.fillRect(canvas.width / 2 + 30, canvas.height * 0.3, 15, canvas.height * 0.25);
+            ctx.fillRect(canvas.width / 2 - 55, canvas.height * 0.25, 20, canvas.height * 0.25);
+            ctx.strokeRect(canvas.width / 2 - 55, canvas.height * 0.25, 20, canvas.height * 0.25);
+            ctx.fillRect(canvas.width / 2 + 35, canvas.height * 0.25, 20, canvas.height * 0.25);
+            ctx.strokeRect(canvas.width / 2 + 35, canvas.height * 0.25, 20, canvas.height * 0.25);
+            
+            // 根據角色添加特殊元素
+            if (characterName === '雲夢仙子') {
+                // 添加仙女光環
+                ctx.strokeStyle = accentColor;
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(canvas.width / 2, canvas.height * 0.18, 45, 0, Math.PI * 2);
+                ctx.stroke();
+            } else if (characterName === '劍心公子') {
+                // 添加劍
+                ctx.fillStyle = accentColor;
+                ctx.fillRect(canvas.width / 2 + 45, canvas.height * 0.15, 5, canvas.height * 0.4);
+                ctx.fillRect(canvas.width / 2 + 40, canvas.height * 0.12, 15, 8);
+            } else if (characterName === '魅影刺客') {
+                // 添加斗篷效果
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+                ctx.beginPath();
+                ctx.moveTo(canvas.width / 2 - 50, canvas.height * 0.2);
+                ctx.lineTo(canvas.width / 2 + 50, canvas.height * 0.2);
+                ctx.lineTo(canvas.width / 2 + 60, canvas.height * 0.6);
+                ctx.lineTo(canvas.width / 2 - 60, canvas.height * 0.6);
+                ctx.closePath();
+                ctx.fill();
+            }
             
             // 角色名稱
-            ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 20px Arial';
+            ctx.fillStyle = '#fff';
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 2;
+            ctx.font = 'bold 20px "Noto Serif TC", serif';
             ctx.textAlign = 'center';
-            ctx.fillText(characterName, canvas.width / 2, canvas.height - 30);
+            ctx.strokeText(characterName, canvas.width / 2, canvas.height - 20);
+            ctx.fillText(characterName, canvas.width / 2, canvas.height - 20);
             
             downloadCanvas(canvas, filename);
         }

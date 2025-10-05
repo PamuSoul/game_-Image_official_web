@@ -484,7 +484,8 @@ function showNotification(message, type = 'info') {
     }, 3000);
 }
 
-// 視差滾動效果
+// 視差滾動效果 (暫時禁用以修復間距問題)
+/*
 window.addEventListener('scroll', () => {
     const scrolled = window.pageYOffset;
     const heroSection = document.querySelector('.hero-section');
@@ -495,6 +496,7 @@ window.addEventListener('scroll', () => {
         heroBackground.style.transform = `translateY(${rate}px)`;
     }
 });
+*/
 
 // 鼠標跟隨效果
 document.addEventListener('mousemove', (e) => {
@@ -752,3 +754,30 @@ function debugPagination() {
 
 // 在頁面載入完成後執行調試
 setTimeout(debugPagination, 1000);
+
+// 調試區塊間距
+function debugSectionSpacing() {
+    console.log('=== 區塊間距調試 ===');
+    const sections = document.querySelectorAll('section');
+    sections.forEach((section, index) => {
+        const rect = section.getBoundingClientRect();
+        const computedStyle = window.getComputedStyle(section);
+        const marginTop = computedStyle.marginTop;
+        const marginBottom = computedStyle.marginBottom;
+        const paddingTop = computedStyle.paddingTop;
+        const paddingBottom = computedStyle.paddingBottom;
+        
+        console.log(`Section ${index + 1} (${section.id}):`, {
+            height: rect.height,
+            marginTop,
+            marginBottom,
+            paddingTop,
+            paddingBottom,
+            top: rect.top + window.pageYOffset
+        });
+    });
+    console.log('==================');
+}
+
+// 在頁面載入後執行間距調試
+setTimeout(debugSectionSpacing, 1500);
