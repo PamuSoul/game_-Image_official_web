@@ -503,6 +503,64 @@ section {
     transform: translateY(0);
 }
 
+/* YouTube 影片區域 */
+.videos-section {
+    padding: 5rem 0;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    color: #fff;
+}
+
+.videos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 2rem;
+    margin-top: 3rem;
+}
+
+.video-item {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 15px;
+    padding: 1.5rem;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: all 0.3s ease;
+}
+
+.video-item:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+}
+
+.video-wrapper {
+    position: relative;
+    padding-bottom: 56.25%; /* 16:9 比例 */
+    height: 0;
+    overflow: hidden;
+    border-radius: 10px;
+    margin-bottom: 1rem;
+}
+
+.video-wrapper iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 10px;
+}
+
+.video-item h4 {
+    font-size: 1.3rem;
+    margin-bottom: 0.5rem;
+    color: #f4d03f;
+    font-weight: 600;
+}
+
+.video-item p {
+    color: rgba(255, 255, 255, 0.8);
+    line-height: 1.6;
+}
+
 /* 最新消息區域 */
 .news-section {
     padding: 3rem 0 5rem 0;
@@ -959,6 +1017,15 @@ section {
         padding-bottom: 10px;
     }
     
+    .videos-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+    
+    .video-item {
+        padding: 1rem;
+    }
+    
     .download-options {
         flex-direction: column;
         align-items: center;
@@ -1080,6 +1147,24 @@ section {
     .character-card {
         height: 450px; /* 更小的螢幕使用更小的高度 */
         margin: 0 auto;
+    }
+    
+    /* 影片區域小螢幕優化 */
+    .videos-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    
+    .video-item {
+        padding: 0.8rem;
+    }
+    
+    .video-item h4 {
+        font-size: 1.1rem;
+    }
+    
+    .video-item p {
+        font-size: 0.9rem;
     }
     
     .character-card img {
