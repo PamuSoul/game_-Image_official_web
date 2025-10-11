@@ -410,31 +410,52 @@
     <section id="screenshots" class="screenshots-section">
         <div class="container">
             <h2 class="section-title">遊戲截圖</h2>
-            <div class="screenshots-grid">
-                <div class="screenshot-item">
-                    <img src="images/screenshot1.jpg" alt="戰鬥畫面">
-                    <div class="screenshot-overlay">
-                        <h4>激烈戰鬥</h4>
+            <div class="screenshot-carousel">
+                <button class="carousel-btn prev-btn" id="prevBtn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="15,18 9,12 15,6"></polyline>
+                    </svg>
+                </button>
+                <div class="screenshots-container">
+                    <div class="screenshots-wrapper" id="screenshotsWrapper">
+                        <div class="screenshot-item">
+                            <img src="images/screenshot1.jpg" alt="戰鬥畫面">
+                            <div class="screenshot-overlay">
+                                <h4>激烈戰鬥</h4>
+                            </div>
+                        </div>
+                        <div class="screenshot-item">
+                            <img src="images/screenshot2.jpg" alt="美麗場景">
+                            <div class="screenshot-overlay">
+                                <h4>絕美場景</h4>
+                            </div>
+                        </div>
+                        <div class="screenshot-item">
+                            <img src="images/screenshot3.jpg" alt="角色互動">
+                            <div class="screenshot-overlay">
+                                <h4>情緣邂逅</h4>
+                            </div>
+                        </div>
+                        <div class="screenshot-item">
+                            <img src="images/screenshot4.jpg" alt="技能展示">
+                            <div class="screenshot-overlay">
+                                <h4>華麗技能</h4>
+                            </div>
+                        </div>
                     </div>
                 </div>
-                <div class="screenshot-item">
-                    <img src="images/screenshot2.jpg" alt="美麗場景">
-                    <div class="screenshot-overlay">
-                        <h4>絕美場景</h4>
-                    </div>
-                </div>
-                <div class="screenshot-item">
-                    <img src="images/screenshot3.jpg" alt="角色互動">
-                    <div class="screenshot-overlay">
-                        <h4>情緣邂逅</h4>
-                    </div>
-                </div>
-                <div class="screenshot-item">
-                    <img src="images/screenshot4.jpg" alt="技能展示">
-                    <div class="screenshot-overlay">
-                        <h4>華麗技能</h4>
-                    </div>
-                </div>
+                <button class="carousel-btn next-btn" id="nextBtn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="9,18 15,12 9,6"></polyline>
+                    </svg>
+                </button>
+            </div>
+            <!-- 輪播指示器 -->
+            <div class="carousel-indicators">
+                <span class="indicator active" data-slide="0"></span>
+                <span class="indicator" data-slide="1"></span>
+                <span class="indicator" data-slide="2"></span>
+                <span class="indicator" data-slide="3"></span>
             </div>
         </div>
     </section>

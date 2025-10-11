@@ -86,16 +86,141 @@ function initCharacterShowcase() {
     });
 }
 
-// 截圖畫廊功能
+// 截圖輪播功能
 function initScreenshotGallery() {
+    const wrapper = document.getElementById('screenshotsWrapper');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const indicators = document.querySelectorAll('.indicator');
     const screenshotItems = document.querySelectorAll('.screenshot-item');
     
+    if (!wrapper || !prevBtn || !nextBtn) return;
+    
+    let currentSlide = 0;
+    const totalSlides = screenshotItems.length;
+    
+    // 更新輪播位置
+    function updateCarousel() {
+        const translateX = -currentSlide * 100;
+        wrapper.style.transform = `translateX(${translateX}%)`;
+        
+        // 更新指示器
+        indicators.forEach((indicator, index) => {
+            indicator.classList.toggle('active', index === currentSlide);
+        });
+        
+        // 更新按鈕狀態
+        prevBtn.disabled = currentSlide === 0;
+        nextBtn.disabled = currentSlide === totalSlides - 1;
+    }
+    
+    // 下一張
+    function nextSlide() {
+        if (currentSlide < totalSlides - 1) {
+            currentSlide++;
+            updateCarousel();
+        }
+    }
+    
+    // 上一張
+    function prevSlide() {
+        if (currentSlide > 0) {
+            currentSlide--;
+            updateCarousel();
+        }
+    }
+    
+    // 跳轉到指定圖片
+    function goToSlide(index) {
+        currentSlide = index;
+        updateCarousel();
+    }
+    
+    // 事件監聽器
+    nextBtn.addEventListener('click', nextSlide);
+    prevBtn.addEventListener('click', prevSlide);
+    
+    // 指示器點擊事件
+    indicators.forEach((indicator, index) => {
+        indicator.addEventListener('click', () => goToSlide(index));
+    });
+    
+    // 鍵盤控制
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') {
+            prevSlide();
+        } else if (e.key === 'ArrowRight') {
+            nextSlide();
+        }
+    });
+    
+    // 觸控滑動支援
+    let touchStartX = 0;
+    let touchEndX = 0;
+    
+    const screenshotsContainer = document.querySelector('.screenshots-container');
+    if (screenshotsContainer) {
+        screenshotsContainer.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+        
+        screenshotsContainer.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+        
+        function handleSwipe() {
+            const swipeThreshold = 50;
+            const swipeDistance = touchStartX - touchEndX;
+            
+            if (Math.abs(swipeDistance) > swipeThreshold) {
+                if (swipeDistance > 0) {
+                    // 向左滑動，顯示下一張
+                    nextSlide();
+                } else {
+                    // 向右滑動，顯示上一張
+                    prevSlide();
+                }
+            }
+        }
+    }
+    
+    // 自動播放（可選）
+    let autoplayInterval;
+    
+    function startAutoplay() {
+        autoplayInterval = setInterval(() => {
+            if (currentSlide < totalSlides - 1) {
+                nextSlide();
+            } else {
+                currentSlide = 0;
+                updateCarousel();
+            }
+        }, 5000); // 5秒自動切換
+    }
+    
+    function stopAutoplay() {
+        clearInterval(autoplayInterval);
+    }
+    
+    // 滑鼠懸停時暫停自動播放
+    const carousel = document.querySelector('.screenshot-carousel');
+    if (carousel) {
+        carousel.addEventListener('mouseenter', stopAutoplay);
+        carousel.addEventListener('mouseleave', startAutoplay);
+    }
+    
+    // 點擊圖片打開模態窗口
     screenshotItems.forEach(item => {
         item.addEventListener('click', () => {
             const img = item.querySelector('img');
             openImageModal(img.src, img.alt);
         });
     });
+    
+    // 初始化
+    updateCarousel();
+    startAutoplay();
 }
 
 // 圖片模態窗口
