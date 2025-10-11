@@ -380,28 +380,81 @@
     <section id="characters" class="characters-section">
         <div class="container">
             <h2 class="section-title">角色介紹</h2>
-            <div class="characters-showcase">
-                <div class="character-card active">
-                    <img src="images/character1.png" alt="雲夢仙子">
-                    <div class="character-info">
-                        <h3>雲夢仙子</h3>
-                        <p>天真善良的仙女，擁有治癒之力</p>
+            <div class="character-carousel">
+                <button class="carousel-btn prev-btn" id="charPrevBtn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="15,18 9,12 15,6"></polyline>
+                    </svg>
+                </button>
+                <div class="characters-container">
+                    <div class="characters-wrapper" id="charactersWrapper">
+                        <div class="character-card">
+                            <div class="character-card-inner">
+                                <img src="images/character1.png" alt="雲夢仙子">
+                                <div class="character-info">
+                                    <h3>雲夢仙子</h3>
+                                    <p>天真善良的仙女，擁有治癒之力</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="character-card">
+                            <div class="character-card-inner">
+                                <img src="images/character2.png" alt="劍心公子">
+                                <div class="character-info">
+                                    <h3>劍心公子</h3>
+                                    <p>劍術超群的俊美少年，正義感十足</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="character-card">
+                            <div class="character-card-inner">
+                                <img src="images/character3.png" alt="魅影刺客">
+                                <div class="character-info">
+                                    <h3>魅影刺客</h3>
+                                    <p>神秘莫測的暗影殺手，行蹤詭秘</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="character-card">
+                            <div class="character-card-inner">
+                                <img src="images/character1.png" alt="天音聖女">
+                                <div class="character-info">
+                                    <h3>天音聖女</h3>
+                                    <p>音律之道的修行者，琴聲能攝人心魄</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="character-card">
+                            <div class="character-card-inner">
+                                <img src="images/character2.png" alt="御劍宗師">
+                                <div class="character-info">
+                                    <h3>御劍宗師</h3>
+                                    <p>劍道巔峰的修煉者，萬劍歸宗</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="character-card">
+                            <div class="character-card-inner">
+                                <img src="images/character3.png" alt="靈狐仙師">
+                                <div class="character-info">
+                                    <h3>靈狐仙師</h3>
+                                    <p>化形狐妖，精通幻術與咒法</p>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
-                <div class="character-card">
-                    <img src="images/character2.png" alt="劍心公子">
-                    <div class="character-info">
-                        <h3>劍心公子</h3>
-                        <p>劍術超群的俊美少年，正義感十足</p>
-                    </div>
-                </div>
-                <div class="character-card">
-                    <img src="images/character3.png" alt="魅影刺客">
-                    <div class="character-info">
-                        <h3>魅影刺客</h3>
-                        <p>神秘莫測的暗影殺手，行蹤詭秘</p>
-                    </div>
-                </div>
+                <button class="carousel-btn next-btn" id="charNextBtn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="9,18 15,12 9,6"></polyline>
+                    </svg>
+                </button>
+            </div>
+            <!-- 角色輪播指示器 -->
+            <div class="carousel-indicators character-indicators">
+                <span class="indicator active" data-slide="0"></span>
+                <span class="indicator" data-slide="1"></span>
+                <span class="indicator" data-slide="2"></span>
             </div>
         </div>
     </section>
