@@ -480,21 +480,26 @@ section {
 .screenshots-wrapper {
     display: flex;
     transition: transform 0.5s ease;
+    width: 100%;
 }
 
 .screenshot-item {
-    min-width: 100%;
     position: relative;
     border-radius: 15px;
     overflow: hidden;
     cursor: pointer;
+    padding: 0 0.5rem; /* 圖片之間的間距 */
+    box-sizing: border-box;
+    flex-shrink: 0; /* 防止圖片被壓縮 */
+    width: 25%; /* 預設桌面版顯示4張圖片 */
 }
 
 .screenshot-item img {
     width: 100%;
-    height: 400px;
+    height: 250px; /* 調整高度以適應四張圖片的佈局 */
     object-fit: cover;
     transition: transform 0.3s ease;
+    border-radius: 10px;
 }
 
 .screenshot-overlay {
@@ -1089,8 +1094,12 @@ section {
         height: 40px;
     }
     
+    .screenshot-item {
+        padding: 0 0.25rem;
+    }
+    
     .screenshot-item img {
-        height: 250px;
+        height: 200px;
     }
     
     .videos-grid {
@@ -1259,6 +1268,10 @@ section {
     
     .next-btn {
         right: 10px;
+    }
+    
+    .screenshot-item {
+        padding: 0;
     }
     
     .screenshot-item img {

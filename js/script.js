@@ -99,24 +99,55 @@ function initScreenshotGallery() {
     let currentSlide = 0;
     const totalSlides = screenshotItems.length;
     
+    // 根據螢幕寬度決定顯示數量
+    function getVisibleSlides() {
+        const width = window.innerWidth;
+        if (width <= 480) return 1; // 手機顯示1張
+        if (width <= 768) return 2; // 平板顯示2張
+        return 4; // 桌面顯示4張
+    }
+    
+    function getSlideWidth() {
+        const visibleSlides = getVisibleSlides();
+        return 100 / visibleSlides; // 每張圖片的寬度百分比
+    }
+    
+    function getMaxSlide() {
+        const visibleSlides = getVisibleSlides();
+        return Math.max(0, totalSlides - visibleSlides);
+    }
+    
+    // 更新CSS中每個圖片的寬度
+    function updateItemWidths() {
+        const slideWidth = getSlideWidth();
+        screenshotItems.forEach(item => {
+            item.style.width = `${slideWidth}%`;
+        });
+    }
+    
     // 更新輪播位置
     function updateCarousel() {
-        const translateX = -currentSlide * 100;
+        const visibleSlides = getVisibleSlides();
+        const slideWidth = getSlideWidth();
+        const translateX = -currentSlide * slideWidth;
         wrapper.style.transform = `translateX(${translateX}%)`;
         
         // 更新指示器
+        const maxSlide = getMaxSlide();
         indicators.forEach((indicator, index) => {
             indicator.classList.toggle('active', index === currentSlide);
+            indicator.style.display = index <= maxSlide ? 'block' : 'none';
         });
         
         // 更新按鈕狀態
         prevBtn.disabled = currentSlide === 0;
-        nextBtn.disabled = currentSlide === totalSlides - 1;
+        nextBtn.disabled = currentSlide === maxSlide;
     }
     
     // 下一張
     function nextSlide() {
-        if (currentSlide < totalSlides - 1) {
+        const maxSlide = getMaxSlide();
+        if (currentSlide < maxSlide) {
             currentSlide++;
             updateCarousel();
         }
@@ -130,10 +161,13 @@ function initScreenshotGallery() {
         }
     }
     
-    // 跳轉到指定圖片
+    // 跳轉到指定位置
     function goToSlide(index) {
-        currentSlide = index;
-        updateCarousel();
+        const maxSlide = getMaxSlide();
+        if (index >= 0 && index <= maxSlide) {
+            currentSlide = index;
+            updateCarousel();
+        }
     }
     
     // 事件監聽器
@@ -185,30 +219,23 @@ function initScreenshotGallery() {
         }
     }
     
-    // 自動播放（可選）
-    let autoplayInterval;
+    // 事件監聽器
+    nextBtn.addEventListener('click', nextSlide);
+    prevBtn.addEventListener('click', prevSlide);
     
-    function startAutoplay() {
-        autoplayInterval = setInterval(() => {
-            if (currentSlide < totalSlides - 1) {
-                nextSlide();
-            } else {
-                currentSlide = 0;
-                updateCarousel();
-            }
-        }, 5000); // 5秒自動切換
-    }
+    // 指示器點擊事件
+    indicators.forEach((indicator, index) => {
+        indicator.addEventListener('click', () => goToSlide(index));
+    });
     
-    function stopAutoplay() {
-        clearInterval(autoplayInterval);
-    }
-    
-    // 滑鼠懸停時暫停自動播放
-    const carousel = document.querySelector('.screenshot-carousel');
-    if (carousel) {
-        carousel.addEventListener('mouseenter', stopAutoplay);
-        carousel.addEventListener('mouseleave', startAutoplay);
-    }
+    // 鍵盤控制
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') {
+            prevSlide();
+        } else if (e.key === 'ArrowRight') {
+            nextSlide();
+        }
+    });
     
     // 點擊圖片打開模態窗口
     screenshotItems.forEach(item => {
@@ -218,9 +245,54 @@ function initScreenshotGallery() {
         });
     });
     
+    // 自動播放（可選）
+    let autoplayInterval;
+    
+    function startAutoplay() {
+        autoplayInterval = setInterval(() => {
+            const maxSlide = getMaxSlide();
+            if (currentSlide < maxSlide) {
+                nextSlide();
+            } else {
+                currentSlide = 0;
+                updateCarousel();
+            }
+        }, 4000); // 4秒自動切換
+    }
+    
+    function stopAutoplay() {
+        clearInterval(autoplayInterval);
+    }
+    
+    // 視窗大小改變時重新計算
+    function handleResize() {
+        const maxSlide = getMaxSlide();
+        if (currentSlide > maxSlide) {
+            currentSlide = maxSlide;
+        }
+        updateItemWidths();
+        updateCarousel();
+    }
+    
+    // 初始化函數
+    function init() {
+        updateItemWidths();
+        updateCarousel();
+        startAutoplay();
+    }
+    
+    // 滑鼠懸停時暫停自動播放
+    const carousel = document.querySelector('.screenshot-carousel');
+    if (carousel) {
+        carousel.addEventListener('mouseenter', stopAutoplay);
+        carousel.addEventListener('mouseleave', startAutoplay);
+    }
+    
+    // 視窗大小改變監聽
+    window.addEventListener('resize', handleResize);
+    
     // 初始化
-    updateCarousel();
-    startAutoplay();
+    init();
 }
 
 // 圖片模態窗口
