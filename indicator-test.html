@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>輪播指示器測試</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 20px; border: 1px solid #ddd; }
+        .character-indicators .indicator { background: #ddd; margin: 5px; width: 15px; height: 15px; border-radius: 50%; display: inline-block; }
+        .character-indicators .indicator.active { background: #e74c3c; }
+        .screenshot-indicators .indicator { background: #ddd; margin: 5px; width: 15px; height: 15px; border-radius: 50%; display: inline-block; }
+        .screenshot-indicators .indicator.active { background: #f4d03f; }
+        .debug { background: #f0f0f0; padding: 10px; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>輪播指示器分離測試</h1>
+    
+    <div class="test-section">
+        <h3>角色介紹指示器</h3>
+        <div class="carousel-indicators character-indicators">
+            <span class="indicator active" data-slide="0"></span>
+            <span class="indicator" data-slide="1"></span>
+            <span class="indicator" data-slide="2"></span>
+        </div>
+        <div class="debug" id="characterDebug">載入中...</div>
+    </div>
+    
+    <div class="test-section">
+        <h3>遊戲截圖指示器</h3>
+        <div class="carousel-indicators screenshot-indicators">
+            <span class="indicator active" data-slide="0"></span>
+            <span class="indicator" data-slide="1"></span>
+            <span class="indicator" data-slide="2"></span>
+            <span class="indicator" data-slide="3"></span>
+            <span class="indicator" data-slide="4"></span>
+            <span class="indicator" data-slide="5"></span>
+        </div>
+        <div class="debug" id="screenshotDebug">載入中...</div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 測試角色指示器選擇
+            const characterIndicators = document.querySelectorAll('.character-indicators .indicator');
+            const screenshotIndicators = document.querySelectorAll('.screenshot-indicators .indicator');
+            const allIndicators = document.querySelectorAll('.indicator');
+            
+            document.getElementById('characterDebug').innerHTML = `
+                角色指示器數量: ${characterIndicators.length}<br>
+                選擇器: '.character-indicators .indicator'<br>
+                顏色: 紅色 (#e74c3c)
+            `;
+            
+            document.getElementById('screenshotDebug').innerHTML = `
+                截圖指示器數量: ${screenshotIndicators.length}<br>
+                選擇器: '.screenshot-indicators .indicator'<br>
+                顏色: 金色 (#f4d03f)<br>
+                總指示器數量: ${allIndicators.length}
+            `;
+            
+            // 測試點擊事件
+            characterIndicators.forEach((indicator, index) => {
+                indicator.addEventListener('click', () => {
+                    characterIndicators.forEach(ind => ind.classList.remove('active'));
+                    indicator.classList.add('active');
+                    console.log(`角色指示器 ${index} 被點擊`);
+                });
+            });
+            
+            screenshotIndicators.forEach((indicator, index) => {
+                indicator.addEventListener('click', () => {
+                    screenshotIndicators.forEach(ind => ind.classList.remove('active'));
+                    indicator.classList.add('active');
+                    console.log(`截圖指示器 ${index} 被點擊`);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

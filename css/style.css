@@ -1451,3 +1451,22 @@ section {
         max-height: 70vh;
     }
 }
+
+/* 輪播指示器特定樣式 */
+.character-indicators .indicator {
+    background: #ddd;
+}
+
+.character-indicators .indicator.active,
+.character-indicators .indicator:hover {
+    background: #f4d03f; /* 角色介紹也用金色 */
+}
+
+.screenshot-indicators .indicator {
+    background: #ddd;
+}
+
+.screenshot-indicators .indicator.active,
+.screenshot-indicators .indicator:hover {
+    background: #f4d03f; /* 截圖輪播用金色 */
+}

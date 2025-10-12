@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>截圖輪播測試</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f0f0f0;
+        }
+        
+        .test-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        .info {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .screenshot-carousel {
+            position: relative;
+            margin: 20px 0;
+        }
+        
+        .screenshots-container {
+            overflow: hidden;
+            border-radius: 15px;
+        }
+
+        .screenshots-wrapper {
+            display: flex;
+            transition: transform 0.5s ease;
+            width: 100%;
+        }
+
+        .screenshot-item {
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            cursor: pointer;
+            padding: 0 0.5rem;
+            box-sizing: border-box;
+            flex-shrink: 0;
+            width: 25%; /* 桌面版顯示4張圖片 */
+        }
+
+        .screenshot-item img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+        
+        .carousel-btn {
+            background: rgba(0, 0, 0, 0.7);
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            color: white;
+            cursor: pointer;
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 10;
+        }
+        
+        .prev-btn {
+            left: 10px;
+        }
+        
+        .next-btn {
+            right: 10px;
+        }
+        
+        .carousel-indicators {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+        .indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ccc;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .indicator.active {
+            background: #007bff;
+        }
+        
+        .debug-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>截圖輪播測試頁面</h1>
+        
+        <div class="info">
+            <h3>測試資訊：</h3>
+            <p><strong>總截圖數：</strong> <span id="totalCount">0</span></p>
+            <p><strong>桌面顯示數：</strong> 4張</p>
+            <p><strong>當前頁面：</strong> <span id="currentPage">1</span></p>
+            <p><strong>最大頁面：</strong> <span id="maxPage">1</span></p>
+        </div>
+        
+        <div class="screenshot-carousel">
+            <button class="carousel-btn prev-btn" id="prevBtn">‹</button>
+            <div class="screenshots-container">
+                <div class="screenshots-wrapper" id="screenshotsWrapper">
+                    <div class="screenshot-item">
+                        <img src="images/screenshot1.jpg" alt="截圖1">
+                    </div>
+                    <div class="screenshot-item">
+                        <img src="images/screenshot2.jpg" alt="截圖2">
+                    </div>
+                    <div class="screenshot-item">
+                        <img src="images/screenshot3.jpg" alt="截圖3">
+                    </div>
+                    <div class="screenshot-item">
+                        <img src="images/screenshot4.jpg" alt="截圖4">
+                    </div>
+                    <div class="screenshot-item">
+                        <img src="images/screenshot5.jpg" alt="截圖5">
+                    </div>
+                    <div class="screenshot-item">
+                        <img src="images/screenshot6.jpg" alt="截圖6">
+                    </div>
+                    <div class="screenshot-item">
+                        <img src="images/screenshot7.jpg" alt="截圖7">
+                    </div>
+                    <div class="screenshot-item">
+                        <img src="images/screenshot8.jpg" alt="截圖8">
+                    </div>
+                    <div class="screenshot-item">
+                        <img src="images/screenshot9.jpg" alt="截圖9">
+                    </div>
+                </div>
+            </div>
+            <button class="carousel-btn next-btn" id="nextBtn">›</button>
+        </div>
+        
+        <div class="carousel-indicators" id="indicators">
+            <!-- 動態生成 -->
+        </div>
+        
+        <div class="debug-info">
+            <h4>除錯資訊：</h4>
+            <div id="debugInfo">載入中...</div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const wrapper = document.getElementById('screenshotsWrapper');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const indicatorsContainer = document.getElementById('indicators');
+            const screenshotItems = document.querySelectorAll('.screenshot-item');
+            
+            let currentSlide = 0;
+            const totalSlides = screenshotItems.length;
+            
+            // 更新資訊顯示
+            document.getElementById('totalCount').textContent = totalSlides;
+            
+            // 桌面版顯示4張
+            const visibleSlides = 4;
+            const maxSlide = Math.max(0, totalSlides - visibleSlides);
+            
+            document.getElementById('maxPage').textContent = maxSlide + 1;
+            
+            // 生成指示器
+            for (let i = 0; i <= maxSlide; i++) {
+                const indicator = document.createElement('span');
+                indicator.className = `indicator${i === 0 ? ' active' : ''}`;
+                indicator.setAttribute('data-slide', i);
+                indicator.addEventListener('click', () => goToSlide(i));
+                indicatorsContainer.appendChild(indicator);
+            }
+            
+            const indicators = document.querySelectorAll('.indicator');
+            
+            // 設置每個截圖項目的寬度
+            function updateItemWidths() {
+                const slideWidth = 100 / visibleSlides;
+                screenshotItems.forEach(item => {
+                    item.style.width = `${slideWidth}%`;
+                });
+            }
+            
+            // 更新輪播位置
+            function updateCarousel() {
+                const slideWidth = 100 / visibleSlides;
+                const translateX = -currentSlide * slideWidth;
+                wrapper.style.transform = `translateX(${translateX}%)`;
+                
+                // 更新指示器
+                indicators.forEach((indicator, index) => {
+                    indicator.classList.toggle('active', index === currentSlide);
+                });
+                
+                // 更新按鈕狀態
+                prevBtn.disabled = currentSlide === 0;
+                nextBtn.disabled = currentSlide === maxSlide;
+                
+                // 更新資訊
+                document.getElementById('currentPage').textContent = currentSlide + 1;
+                
+                // 更新除錯資訊
+                updateDebugInfo();
+            }
+            
+            function updateDebugInfo() {
+                const debugInfo = document.getElementById('debugInfo');
+                debugInfo.innerHTML = `
+                    當前滑動位置: ${currentSlide}<br>
+                    總截圖數: ${totalSlides}<br>
+                    可見截圖數: ${visibleSlides}<br>
+                    最大滑動位置: ${maxSlide}<br>
+                    當前偏移: ${-currentSlide * (100 / visibleSlides)}%<br>
+                    變換樣式: translateX(${-currentSlide * (100 / visibleSlides)}%)
+                `;
+            }
+            
+            // 下一張
+            function nextSlide() {
+                if (currentSlide < maxSlide) {
+                    currentSlide++;
+                    updateCarousel();
+                }
+            }
+            
+            // 上一張
+            function prevSlide() {
+                if (currentSlide > 0) {
+                    currentSlide--;
+                    updateCarousel();
+                }
+            }
+            
+            // 跳轉到指定位置
+            function goToSlide(index) {
+                if (index >= 0 && index <= maxSlide) {
+                    currentSlide = index;
+                    updateCarousel();
+                }
+            }
+            
+            // 事件監聽器
+            nextBtn.addEventListener('click', nextSlide);
+            prevBtn.addEventListener('click', prevSlide);
+            
+            // 初始化
+            updateItemWidths();
+            updateCarousel();
+        });
+    </script>
+</body>
+</html>

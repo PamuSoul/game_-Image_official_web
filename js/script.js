@@ -1,5 +1,108 @@
 // 網站主要 JavaScript 功能
 
+// 截圖配置
+const SCREENSHOT_CONFIG = {
+    'screenshot1.jpg': { alt: '戰鬥畫面', title: '激烈戰鬥' },
+    'screenshot2.jpg': { alt: '美麗場景', title: '絕美場景' },
+    'screenshot3.jpg': { alt: '角色互動', title: '情緣邂逅' },
+    'screenshot4.jpg': { alt: '技能展示', title: '華麗技能' },
+    'screenshot5.jpg': { alt: '戰鬥畫面2', title: '戰鬥系統' },
+    'screenshot6.jpg': { alt: '美麗場景2', title: '風景如畫' },
+    'screenshot7.jpg': { alt: '角色互動2', title: '社交系統' },
+    'screenshot8.jpg': { alt: '技能展示2', title: '終極技能' },
+    'screenshot9.jpg': { alt: '新功能展示', title: '創新玩法' },
+    'screenshot10.jpg': { alt: 'PVP對戰', title: '競技場' },
+    'screenshot11.jpg': { alt: '團隊副本', title: '協作戰鬥' },
+    'screenshot12.jpg': { alt: '裝備強化', title: '裝備系統' },
+    // 可以繼續添加更多配置
+};
+
+// 動態載入截圖
+async function loadScreenshotsDynamically() {
+    // 暫時禁用動態載入，使用靜態 HTML 內容
+    console.log('動態載入已禁用，使用靜態內容');
+    return false;
+    
+    const wrapper = document.getElementById('screenshotsWrapper');
+    const indicatorsContainer = document.querySelector('.screenshot-indicators');
+    
+    if (!wrapper || !indicatorsContainer) {
+        console.log('截圖容器未找到，使用靜態內容');
+        return false;
+    }
+    
+    const loadedScreenshots = [];
+    
+    // 嘗試載入截圖（從 1 開始，最多嘗試 50 張）
+    for (let i = 1; i <= 50; i++) {
+        const filename = `screenshot${i}.jpg`;
+        const imagePath = `images/${filename}`;
+        
+        try {
+            const exists = await checkImageExists(imagePath);
+            if (exists) {
+                loadedScreenshots.push({
+                    filename,
+                    path: imagePath,
+                    config: SCREENSHOT_CONFIG[filename] || {
+                        alt: `遊戲截圖${i}`,
+                        title: `遊戲畫面${i}`
+                    }
+                });
+            } else {
+                // 連續 3 張不存在就停止檢查
+                if (i > loadedScreenshots.length + 3) break;
+            }
+        } catch (error) {
+            continue;
+        }
+    }
+    
+    if (loadedScreenshots.length === 0) {
+        console.log('沒有找到動態截圖，保持靜態內容');
+        return false;
+    }
+    
+    // 清空現有內容
+    wrapper.innerHTML = '';
+    indicatorsContainer.innerHTML = '';
+    
+    // 生成截圖 HTML
+    loadedScreenshots.forEach((screenshot, index) => {
+        const screenshotItem = document.createElement('div');
+        screenshotItem.className = 'screenshot-item';
+        screenshotItem.innerHTML = `
+            <img src="${screenshot.path}" alt="${screenshot.config.alt}" loading="lazy">
+            <div class="screenshot-overlay">
+                <h4>${screenshot.config.title}</h4>
+            </div>
+        `;
+        wrapper.appendChild(screenshotItem);
+        
+        // 生成指示器
+        const indicator = document.createElement('span');
+        indicator.className = `indicator${index === 0 ? ' active' : ''}`;
+        indicator.setAttribute('data-slide', index.toString());
+        indicatorsContainer.appendChild(indicator);
+    });
+    
+    console.log(`動態載入了 ${loadedScreenshots.length} 張截圖`);
+    return true;
+}
+
+// 檢查圖片是否存在
+function checkImageExists(imagePath) {
+    return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(true);
+        img.onerror = () => resolve(false);
+        img.src = imagePath;
+        
+        // 設置超時，避免等待太久
+        setTimeout(() => resolve(false), 1000);
+    });
+}
+
 document.addEventListener('DOMContentLoaded', function() {
     // 初始化所有功能
     initNavigation();
@@ -10,6 +113,19 @@ document.addEventListener('DOMContentLoaded', function() {
     initLoadingAnimation();
     initParticleBackground();
     initNewsTabs();
+    
+    // 先嘗試動態載入截圖，如果失敗則使用靜態內容
+    loadScreenshotsDynamically().then((success) => {
+        if (success) {
+            console.log('使用動態截圖載入');
+            // 重新初始化輪播功能
+            initScreenshotGallery();
+        } else {
+            console.log('使用靜態截圖內容');
+        }
+    }).catch(() => {
+        console.log('動態載入失敗，使用靜態內容');
+    });
 });
 
 // 導航欄功能
@@ -246,7 +362,7 @@ function initScreenshotGallery() {
     const wrapper = document.getElementById('screenshotsWrapper');
     const prevBtn = document.getElementById('prevBtn');
     const nextBtn = document.getElementById('nextBtn');
-    const indicators = document.querySelectorAll('.indicator');
+    const indicators = document.querySelectorAll('.screenshot-indicators .indicator');
     const screenshotItems = document.querySelectorAll('.screenshot-item');
     
     if (!wrapper || !prevBtn || !nextBtn) return;
@@ -374,23 +490,16 @@ function initScreenshotGallery() {
         }
     }
     
-    // 事件監聽器
-    nextBtn.addEventListener('click', nextSlide);
-    prevBtn.addEventListener('click', prevSlide);
-    
-    // 指示器點擊事件
-    indicators.forEach((indicator, index) => {
-        indicator.addEventListener('click', () => goToSlide(index));
+    // 窗口大小改變時重新計算
+    window.addEventListener('resize', () => {
+        updateItemWidths();
+        currentSlide = Math.min(currentSlide, getMaxSlide());
+        updateCarousel();
     });
     
-    // 鍵盤控制
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowLeft') {
-            prevSlide();
-        } else if (e.key === 'ArrowRight') {
-            nextSlide();
-        }
-    });
+    // 初始化
+    updateItemWidths();
+    updateCarousel();
     
     // 點擊圖片打開模態窗口
     screenshotItems.forEach(item => {
