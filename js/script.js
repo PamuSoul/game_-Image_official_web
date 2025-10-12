@@ -14,15 +14,19 @@ const SCREENSHOT_CONFIG = {
     'screenshot10.jpg': { alt: 'PVP對戰', title: '競技場' },
     'screenshot11.jpg': { alt: '團隊副本', title: '協作戰鬥' },
     'screenshot12.jpg': { alt: '裝備強化', title: '裝備系統' },
+    'screenshot13.jpg': { alt: '寵物系統', title: '靈寵夥伴' },
+    'screenshot14.jpg': { alt: '公會戰', title: '公會爭霸' },
+    'screenshot15.jpg': { alt: '坐騎系統', title: '神駒坐騎' },
+    'screenshot16.jpg': { alt: '婚姻系統', title: '結緣成親' },
+    'screenshot17.jpg': { alt: '房屋系統', title: '家園建設' },
+    'screenshot18.jpg': { alt: '釣魚系統', title: '悠閒垂釣' },
+    'screenshot19.jpg': { alt: '煉丹系統', title: '丹藥煉製' },
+    'screenshot20.jpg': { alt: '世界BOSS', title: '世界首領' },
     // 可以繼續添加更多配置
 };
 
 // 動態載入截圖
 async function loadScreenshotsDynamically() {
-    // 暫時禁用動態載入，使用靜態 HTML 內容
-    console.log('動態載入已禁用，使用靜態內容');
-    return false;
-    
     const wrapper = document.getElementById('screenshotsWrapper');
     const indicatorsContainer = document.querySelector('.screenshot-indicators');
     
@@ -78,15 +82,21 @@ async function loadScreenshotsDynamically() {
             </div>
         `;
         wrapper.appendChild(screenshotItem);
-        
-        // 生成指示器
-        const indicator = document.createElement('span');
-        indicator.className = `indicator${index === 0 ? ' active' : ''}`;
-        indicator.setAttribute('data-slide', index.toString());
-        indicatorsContainer.appendChild(indicator);
     });
     
-    console.log(`動態載入了 ${loadedScreenshots.length} 張截圖`);
+    // 計算需要的指示器數量（基於桌面版一次顯示4張）
+    const visibleSlides = 4;
+    const maxSlide = Math.max(0, loadedScreenshots.length - visibleSlides);
+    
+    // 生成指示器
+    for (let i = 0; i <= maxSlide; i++) {
+        const indicator = document.createElement('span');
+        indicator.className = `indicator${i === 0 ? ' active' : ''}`;
+        indicator.setAttribute('data-slide', i.toString());
+        indicatorsContainer.appendChild(indicator);
+    }
+    
+    console.log(`動態載入了 ${loadedScreenshots.length} 張截圖，生成了 ${maxSlide + 1} 個指示器`);
     return true;
 }
 

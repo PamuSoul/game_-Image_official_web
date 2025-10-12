@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>動態截圖載入測試</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-container { max-width: 1200px; margin: 0 auto; background: white; padding: 20px; border-radius: 10px; }
+        .info { background: #e3f2fd; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
+        .debug { background: #f8f9fa; padding: 15px; border-radius: 5px; margin: 10px 0; font-family: monospace; }
+        .btn { background: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; margin: 5px; }
+        .btn:hover { background: #0056b3; }
+        .screenshot-preview { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0; }
+        .screenshot-item { width: 150px; text-align: center; }
+        .screenshot-item img { width: 100%; height: 100px; object-fit: cover; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🎮 動態截圖載入測試</h1>
+        
+        <div class="info">
+            <h3>功能說明：</h3>
+            <p>此測試會自動掃描 images 資料夾中的所有 screenshot*.jpg 檔案並動態載入</p>
+            <p>支援 screenshot1.jpg 到 screenshot50.jpg</p>
+        </div>
+        
+        <button class="btn" onclick="testDynamicLoad()">🔄 測試動態載入</button>
+        <button class="btn" onclick="addTestScreenshot()">➕ 添加測試截圖</button>
+        <button class="btn" onclick="checkAllScreenshots()">📊 檢查所有截圖</button>
+        
+        <div class="debug" id="debugOutput">點擊按鈕開始測試...</div>
+        
+        <h3>找到的截圖預覽：</h3>
+        <div class="screenshot-preview" id="screenshotPreview">
+            <!-- 動態生成 -->
+        </div>
+    </div>
+
+    <script>
+        // 截圖配置
+        const SCREENSHOT_CONFIG = {
+            'screenshot1.jpg': { alt: '戰鬥畫面', title: '激烈戰鬥' },
+            'screenshot2.jpg': { alt: '美麗場景', title: '絕美場景' },
+            'screenshot3.jpg': { alt: '角色互動', title: '情緣邂逅' },
+            'screenshot4.jpg': { alt: '技能展示', title: '華麗技能' },
+            'screenshot5.jpg': { alt: '戰鬥畫面2', title: '戰鬥系統' },
+            'screenshot6.jpg': { alt: '美麗場景2', title: '風景如畫' },
+            'screenshot7.jpg': { alt: '角色互動2', title: '社交系統' },
+            'screenshot8.jpg': { alt: '技能展示2', title: '終極技能' },
+            'screenshot9.jpg': { alt: '新功能展示', title: '創新玩法' },
+            'screenshot10.jpg': { alt: 'PVP對戰', title: '競技場' },
+            'screenshot11.jpg': { alt: '團隊副本', title: '協作戰鬥' },
+            'screenshot12.jpg': { alt: '裝備強化', title: '裝備系統' },
+        };
+
+        // 檢查圖片是否存在
+        function checkImageExists(imagePath) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = () => resolve(true);
+                img.onerror = () => resolve(false);
+                img.src = imagePath;
+                setTimeout(() => resolve(false), 2000);
+            });
+        }
+
+        // 動態載入截圖測試
+        async function testDynamicLoad() {
+            const debugOutput = document.getElementById('debugOutput');
+            const screenshotPreview = document.getElementById('screenshotPreview');
+            
+            debugOutput.innerHTML = '🔍 正在掃描截圖檔案...<br>';
+            screenshotPreview.innerHTML = '';
+            
+            const loadedScreenshots = [];
+            
+            for (let i = 1; i <= 20; i++) {
+                const filename = `screenshot${i}.jpg`;
+                const imagePath = `images/${filename}`;
+                
+                debugOutput.innerHTML += `檢查: ${filename}...`;
+                
+                try {
+                    const exists = await checkImageExists(imagePath);
+                    if (exists) {
+                        loadedScreenshots.push({
+                            filename,
+                            path: imagePath,
+                            config: SCREENSHOT_CONFIG[filename] || {
+                                alt: `遊戲截圖${i}`,
+                                title: `遊戲畫面${i}`
+                            }
+                        });
+                        debugOutput.innerHTML += ` ✅<br>`;
+                        
+                        // 添加預覽
+                        const previewItem = document.createElement('div');
+                        previewItem.className = 'screenshot-item';
+                        previewItem.innerHTML = `
+                            <img src="${imagePath}" alt="${filename}">
+                            <div>${filename}</div>
+                            <div style="font-size: 12px; color: #666;">${SCREENSHOT_CONFIG[filename]?.title || '遊戲畫面'}</div>
+                        `;
+                        screenshotPreview.appendChild(previewItem);
+                    } else {
+                        debugOutput.innerHTML += ` ❌<br>`;
+                        if (i > loadedScreenshots.length + 3) {
+                            debugOutput.innerHTML += `連續未找到檔案，停止掃描<br>`;
+                            break;
+                        }
+                    }
+                } catch (error) {
+                    debugOutput.innerHTML += ` ⚠️ 錯誤<br>`;
+                }
+            }
+            
+            // 計算指示器
+            const visibleSlides = 4;
+            const maxSlide = Math.max(0, loadedScreenshots.length - visibleSlides);
+            
+            debugOutput.innerHTML += `<br>📊 結果總結:<br>`;
+            debugOutput.innerHTML += `總截圖數: ${loadedScreenshots.length}<br>`;
+            debugOutput.innerHTML += `桌面顯示數: ${visibleSlides}<br>`;
+            debugOutput.innerHTML += `需要指示器數: ${maxSlide + 1}<br>`;
+            debugOutput.innerHTML += `輪播頁面數: ${maxSlide + 1}<br>`;
+            
+            if (loadedScreenshots.length > 0) {
+                debugOutput.innerHTML += `<br>✅ 動態載入成功！<br>`;
+                debugOutput.innerHTML += `找到的截圖: ${loadedScreenshots.map(s => s.filename).join(', ')}<br>`;
+            } else {
+                debugOutput.innerHTML += `<br>❌ 沒有找到任何截圖檔案<br>`;
+            }
+        }
+
+        // 添加測試截圖
+        async function addTestScreenshot() {
+            const debugOutput = document.getElementById('debugOutput');
+            debugOutput.innerHTML = '📝 要添加新截圖，請將檔案放入 images 資料夾<br>';
+            debugOutput.innerHTML += '檔案命名格式: screenshot11.jpg, screenshot12.jpg 等<br>';
+            debugOutput.innerHTML += '然後點擊 "測試動態載入" 重新掃描<br>';
+        }
+
+        // 檢查所有截圖
+        async function checkAllScreenshots() {
+            const debugOutput = document.getElementById('debugOutput');
+            debugOutput.innerHTML = '🔍 檢查所有可能的截圖檔案 (1-50)...<br>';
+            
+            let foundCount = 0;
+            for (let i = 1; i <= 50; i++) {
+                const filename = `screenshot${i}.jpg`;
+                const imagePath = `images/${filename}`;
+                
+                const exists = await checkImageExists(imagePath);
+                if (exists) {
+                    foundCount++;
+                    debugOutput.innerHTML += `✅ ${filename}<br>`;
+                } else if (i <= 15) {
+                    debugOutput.innerHTML += `❌ ${filename}<br>`;
+                }
+            }
+            
+            debugOutput.innerHTML += `<br>📊 總共找到 ${foundCount} 張截圖<br>`;
+        }
+
+        // 頁面載入時自動測試
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(testDynamicLoad, 1000);
+        });
+    </script>
+</body>
+</html>
