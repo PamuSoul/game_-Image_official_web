@@ -25,6 +25,31 @@ const SCREENSHOT_CONFIG = {
     // 可以繼續添加更多配置
 };
 
+// 角色配置
+const CHARACTER_CONFIG = {
+    'character1.png': { name: '雲夢仙子', description: '天真善良的仙女，擁有治癒之力' },
+    'character2.png': { name: '劍心公子', description: '劍術超群的俊美少年，正義感十足' },
+    'character3.png': { name: '魅影刺客', description: '神秘莫測的暗影殺手，行蹤詭秘' },
+    'character4.png': { name: '天音聖女', description: '音律之道的修行者，琴聲能攝人心魄' },
+    'character5.png': { name: '御劍宗師', description: '劍道巔峰的修煉者，萬劍歸宗' },
+    'character6.png': { name: '靈狐仙師', description: '化形狐妖，精通幻術與咒法' },
+    'character7.png': { name: '烈焰法師', description: '掌控火焰之力的強大法師' },
+    'character8.png': { name: '冰霜女王', description: '冰雪世界的絕美統治者' },
+    'character9.png': { name: '雷神戰士', description: '雷電加身的無敵戰士' },
+    'character10.png': { name: '暗夜精靈', description: '黑暗中的優雅舞者' },
+    'character11.png': { name: '聖光牧師', description: '光明之力的虔誠信仰者' },
+    'character12.png': { name: '龍騎士', description: '與巨龍共舞的勇敢騎士' },
+    'character13.png': { name: '星空術士', description: '探索星辰奧秘的智者' },
+    'character14.png': { name: '森林守護', description: '保護自然的古老精靈' },
+    'character15.png': { name: '血族伯爵', description: '永生不死的神秘貴族' },
+    'character16.png': { name: '鳳凰舞姬', description: '浴火重生的美麗舞者' },
+    'character17.png': { name: '機甲戰神', description: '科技與力量的完美結合' },
+    'character18.png': { name: '深海女神', description: '海洋深處的神秘統治者' },
+    'character19.png': { name: '風暴領主', description: '掌控狂風暴雨的強者' },
+    'character20.png': { name: '時空法師', description: '操縱時間與空間的至尊' },
+    // 可以繼續添加更多配置
+};
+
 // 動態載入截圖
 async function loadScreenshotsDynamically() {
     const wrapper = document.getElementById('screenshotsWrapper');
@@ -100,6 +125,84 @@ async function loadScreenshotsDynamically() {
     return true;
 }
 
+// 動態載入角色
+async function loadCharactersDynamically() {
+    const wrapper = document.getElementById('charactersWrapper');
+    const indicatorsContainer = document.querySelector('.character-indicators');
+    
+    if (!wrapper || !indicatorsContainer) {
+        console.log('角色容器未找到，使用靜態內容');
+        return false;
+    }
+    
+    const loadedCharacters = [];
+    
+    // 嘗試載入角色（從 1 開始，最多嘗試 30 張）
+    for (let i = 1; i <= 30; i++) {
+        const filename = `character${i}.png`;
+        const imagePath = `images/${filename}`;
+        
+        try {
+            const exists = await checkImageExists(imagePath);
+            if (exists) {
+                loadedCharacters.push({
+                    filename,
+                    path: imagePath,
+                    config: CHARACTER_CONFIG[filename] || {
+                        name: `角色${i}`,
+                        description: `神秘的角色${i}，等待您的探索`
+                    }
+                });
+            } else {
+                // 連續 3 張不存在就停止檢查
+                if (i > loadedCharacters.length + 3) break;
+            }
+        } catch (error) {
+            continue;
+        }
+    }
+    
+    if (loadedCharacters.length === 0) {
+        console.log('沒有找到動態角色，保持靜態內容');
+        return false;
+    }
+    
+    // 清空現有內容
+    wrapper.innerHTML = '';
+    indicatorsContainer.innerHTML = '';
+    
+    // 生成角色 HTML
+    loadedCharacters.forEach((character, index) => {
+        const characterCard = document.createElement('div');
+        characterCard.className = 'character-card';
+        characterCard.innerHTML = `
+            <div class="character-card-inner">
+                <img src="${character.path}" alt="${character.config.name}" loading="lazy">
+                <div class="character-info">
+                    <h3>${character.config.name}</h3>
+                    <p>${character.config.description}</p>
+                </div>
+            </div>
+        `;
+        wrapper.appendChild(characterCard);
+    });
+    
+    // 計算需要的指示器數量（基於桌面版一次顯示3張）
+    const visibleSlides = 3;
+    const maxSlide = Math.max(0, loadedCharacters.length - visibleSlides);
+    
+    // 生成指示器
+    for (let i = 0; i <= maxSlide; i++) {
+        const indicator = document.createElement('span');
+        indicator.className = `indicator${i === 0 ? ' active' : ''}`;
+        indicator.setAttribute('data-slide', i.toString());
+        indicatorsContainer.appendChild(indicator);
+    }
+    
+    console.log(`動態載入了 ${loadedCharacters.length} 個角色，生成了 ${maxSlide + 1} 個指示器`);
+    return true;
+}
+
 // 檢查圖片是否存在
 function checkImageExists(imagePath) {
     return new Promise((resolve) => {
@@ -117,24 +220,41 @@ document.addEventListener('DOMContentLoaded', function() {
     // 初始化所有功能
     initNavigation();
     initScrollEffects();
-    initCharacterShowcase();
-    initScreenshotGallery();
-    initSmoothScroll();
-    initLoadingAnimation();
-    initParticleBackground();
-    initNewsTabs();
     
-    // 先嘗試動態載入截圖，如果失敗則使用靜態內容
-    loadScreenshotsDynamically().then((success) => {
-        if (success) {
+    // 動態載入內容
+    Promise.all([
+        loadScreenshotsDynamically(),
+        loadCharactersDynamically()
+    ]).then(([screenshotSuccess, characterSuccess]) => {
+        // 初始化輪播功能
+        if (screenshotSuccess) {
             console.log('使用動態截圖載入');
-            // 重新初始化輪播功能
-            initScreenshotGallery();
         } else {
             console.log('使用靜態截圖內容');
         }
+        initScreenshotGallery();
+        
+        if (characterSuccess) {
+            console.log('使用動態角色載入');
+        } else {
+            console.log('使用靜態角色內容');
+        }
+        initCharacterShowcase();
+        
+        // 初始化其他功能
+        initSmoothScroll();
+        initLoadingAnimation();
+        initParticleBackground();
+        initNewsTabs();
     }).catch(() => {
         console.log('動態載入失敗，使用靜態內容');
+        // 如果動態載入失敗，仍然初始化基本功能
+        initCharacterShowcase();
+        initScreenshotGallery();
+        initSmoothScroll();
+        initLoadingAnimation();
+        initParticleBackground();
+        initNewsTabs();
     });
 });
 
